@@ -330,11 +330,11 @@
           };
 
     var seriesOrder = [
+      'let-me-guide-you',
+      'mediterraneo-vital',
       'michael-thorne',
       'elias-holm',
       'power-behind-curtain',
-      'let-me-guide-you',
-      'mediterraneo-vital',
       'balanced-life',
       'let-me-explain',
       'anatomy-of-empires',
@@ -344,6 +344,23 @@
     ];
     var selectedSeries = seriesOrder.map(seriesById).filter(Boolean);
     var seriesCards = selectedSeries.map(seriesCard).join('');
+
+    // Editorial entry points, not bestseller or availability claims.
+    // Keep actual edition-language filtering and use existing catalog metadata.
+    var featuredIds = LANG === 'no'
+      ? ['guide-altea-no','guide-benidorm-no','the-facade-of-justice','growing-premium-olives','olive-oil-cookbook']
+      : LANG === 'en'
+        ? ['guide-costa-blanca','growing-premium-olives','olive-oil-cookbook','the-facade-of-justice']
+        : ['olive-oil-cookbook','growing-premium-olives','the-facade-of-justice'];
+    var featuredBooks = featuredIds.map(findBook).filter(function (f) {
+      return f && bookMatchesLang(f.book, LANG);
+    });
+    var featuredHeading = LANG === 'en' ? 'Where to start' : LANG === 'es' ? 'Por dónde empezar' : 'Her kan du begynne';
+    var featuredCards = featuredBooks.map(function (f) {
+      var b = f.book;
+      var cover = b.cover ? '<img src="' + esc(asset(b.cover)) + '" alt="' + esc(b.title) + '" loading="lazy" decoding="async">' : '<span class="ph">' + esc(b.title) + '</span>';
+      return '<a class="book-cell" href="' + href('book', b.id) + '"><div class="home-latest-cover">' + cover + '</div><div><span class="home-latest-label">' + esc(pick(f.series.title)) + '</span><h3>' + esc(b.title) + '</h3><p>' + esc(pick(b.descShort) || b.subtitle || '') + '</p><strong>' + (LANG === 'en' ? 'Explore this book →' : LANG === 'es' ? 'Ver el libro →' : 'Se boken →') + '</strong></div></a>';
+    }).join('');
 
     var gallery = shuffle(booksWithCovers(LANG)).slice(0, 18).map(function (o) {
       return '<a class="gallery-item" href="' + href('book', o.b.id) + '"><img src="' + esc(asset(o.b.cover)) + '" alt="' + esc(o.b.title) + '" loading="lazy" decoding="async" width="150" height="225"><span>' + esc(o.b.title) + '</span></a>';
@@ -409,6 +426,8 @@
         '<a class="btn home-btn-outline" href="#bokserier">' + esc(copy.series) + '</a>' +
         '<a class="btn home-btn-outline" href="' + href('about') + '">' + esc(copy.about) + '</a></div></div>' +
       '</div></section>' +
+
+      (featuredCards ? '<section class="home-latest-section"><div class="container"><div class="home-section-heading"><h2>' + esc(featuredHeading) + '</h2><a href="' + href('library') + '">' + esc(copy.allBooks) + ' →</a></div><div class="home-latest-grid">' + featuredCards + '</div></div></section>' : '') +
 
       '<section class="home-worlds"><div class="container home-worlds-grid"><div><p class="home-kicker">' + esc(copy.worldsKicker) + '</p><h2>' + esc(copy.worldsTitle) + '</h2></div>' +
         '<div class="home-worlds-text"><p>' + esc(copy.worldsText) + '</p></div></div></section>' +
@@ -577,7 +596,7 @@
       quote +
       '<div class="buy-row">' +
       '<button class="btn btn-primary" data-buy="' + esc(b.id) + '">' + esc(t('buyButtonLabel')) + '</button>' +
-      '<a class="btn btn-secondary" href="' + esc(b.amazon || '#') + '"' + (b.amazon ? ' target="_blank" rel="noopener"' : ' data-amazon-missing') + '>' + esc(t('printButtonLabel')) + '</a>' +
+      (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">' + esc(t('printButtonLabel')) + '</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>') +
       '</div>' +
       '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(t('bundleSeriesButtonLabel')) + '</a>' +
       '<p class="small-print">' + esc(t('storesNote')) + '</p>' +
@@ -654,6 +673,16 @@
   /* ---------- mount + SEO meta ---------- */
   function setMeta() {
     document.documentElement.lang = LANG;
+    // Keep the editorial metadata on matching, prerendered guide pages.
+    // A generic SPA fallback still needs route-specific metadata below.
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (R.view === 'book' && /^guide-[a-z0-9-]+$/.test(R.slug || '') && canonical) {
+      try {
+        var canonicalPath = new URL(canonical.href).pathname.replace(/\/+$/, '');
+        var currentPath = location.pathname.replace(/\/+$/, '');
+        if (canonicalPath === currentPath && document.querySelector('script[type="application/ld+json"]')) return;
+      } catch (_) {}
+    }
     var title = 'Freddy Bremseth';
     var desc = t('heroSubtitle');
     if (R.view === 'book') { var f = findBook(R.slug); if (f) { title = f.book.title + ' — Freddy Bremseth'; desc = pick(f.book.descShort) || desc; } }
