@@ -330,11 +330,11 @@
           };
 
     var seriesOrder = [
+      'let-me-guide-you',
+      'mediterraneo-vital',
       'michael-thorne',
       'elias-holm',
       'power-behind-curtain',
-      'let-me-guide-you',
-      'mediterraneo-vital',
       'balanced-life',
       'let-me-explain',
       'anatomy-of-empires',
@@ -344,6 +344,23 @@
     ];
     var selectedSeries = seriesOrder.map(seriesById).filter(Boolean);
     var seriesCards = selectedSeries.map(seriesCard).join('');
+
+    // Editorial entry points, not bestseller or availability claims.
+    // Keep actual edition-language filtering and use existing catalog metadata.
+    var featuredIds = LANG === 'no'
+      ? ['guide-altea-no','guide-benidorm-no','the-facade-of-justice','growing-premium-olives','olive-oil-cookbook']
+      : LANG === 'en'
+        ? ['guide-costa-blanca','growing-premium-olives','olive-oil-cookbook','the-facade-of-justice']
+        : ['olive-oil-cookbook','growing-premium-olives','the-facade-of-justice'];
+    var featuredBooks = featuredIds.map(findBook).filter(function (f) {
+      return f && bookMatchesLang(f.book, LANG);
+    });
+    var featuredHeading = LANG === 'en' ? 'Where to start' : LANG === 'es' ? 'Por dónde empezar' : 'Her kan du begynne';
+    var featuredCards = featuredBooks.map(function (f) {
+      var b = f.book;
+      var cover = b.cover ? '<img src="' + esc(asset(b.cover)) + '" alt="' + esc(b.title) + '" loading="lazy" decoding="async">' : '<span class="ph">' + esc(b.title) + '</span>';
+      return '<a class="book-cell" href="' + href('book', b.id) + '"><div class="home-latest-cover">' + cover + '</div><div><span class="home-latest-label">' + esc(pick(f.series.title)) + '</span><h3>' + esc(b.title) + '</h3><p>' + esc(pick(b.descShort) || b.subtitle || '') + '</p><strong>' + (LANG === 'en' ? 'Explore this book →' : LANG === 'es' ? 'Ver el libro →' : 'Se boken →') + '</strong></div></a>';
+    }).join('');
 
     var gallery = shuffle(booksWithCovers(LANG)).slice(0, 18).map(function (o) {
       return '<a class="gallery-item" href="' + href('book', o.b.id) + '"><img src="' + esc(asset(o.b.cover)) + '" alt="' + esc(o.b.title) + '" loading="lazy" decoding="async" width="150" height="225"><span>' + esc(o.b.title) + '</span></a>';
@@ -409,6 +426,8 @@
         '<a class="btn home-btn-outline" href="#bokserier">' + esc(copy.series) + '</a>' +
         '<a class="btn home-btn-outline" href="' + href('about') + '">' + esc(copy.about) + '</a></div></div>' +
       '</div></section>' +
+
+      (featuredCards ? '<section class="home-latest-section"><div class="container"><div class="home-section-heading"><h2>' + esc(featuredHeading) + '</h2><a href="' + href('library') + '">' + esc(copy.allBooks) + ' →</a></div><div class="home-latest-grid">' + featuredCards + '</div></div></section>' : '') +
 
       '<section class="home-worlds"><div class="container home-worlds-grid"><div><p class="home-kicker">' + esc(copy.worldsKicker) + '</p><h2>' + esc(copy.worldsTitle) + '</h2></div>' +
         '<div class="home-worlds-text"><p>' + esc(copy.worldsText) + '</p></div></div></section>' +
