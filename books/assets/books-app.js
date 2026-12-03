@@ -596,7 +596,7 @@
       quote +
       '<div class="buy-row">' +
       '<button class="btn btn-primary" data-buy="' + esc(b.id) + '">' + esc(t('buyButtonLabel')) + '</button>' +
-      '<a class="btn btn-secondary" href="' + esc(b.amazon || '#') + '"' + (b.amazon ? ' target="_blank" rel="noopener"' : ' data-amazon-missing') + '>' + esc(t('printButtonLabel')) + '</a>' +
+      (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">' + esc(t('printButtonLabel')) + '</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>') +
       '</div>' +
       '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(t('bundleSeriesButtonLabel')) + '</a>' +
       '<p class="small-print">' + esc(t('storesNote')) + '</p>' +
