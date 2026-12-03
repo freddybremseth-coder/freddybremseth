@@ -1098,4 +1098,28 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/series/empire-after-the-empire"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://books.freddybremseth.com/es/series/empire-after-the-empire"/>
   </url>
+  <url>
+    <loc>https://books.freddybremseth.com/en/book/guide-costa-blanca</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-costa-blanca"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/en/book/guide-altea-en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-altea-en"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/guide-altea-no"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/book/guide-altea-no</loc>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/guide-altea-no"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-altea-en"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/en/book/guide-benidorm-en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-benidorm-en"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/guide-benidorm-no"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/book/guide-benidorm-no</loc>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/guide-benidorm-no"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-benidorm-en"/>
+  </url>
 </urlset>
