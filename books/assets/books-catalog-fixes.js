@@ -221,6 +221,23 @@
     });
   });
 
+  // Edition identifiers from author-supplied KDP reports (2026-12-03).
+  // Historical report evidence, not a live Amazon availability check.
+  var kdpEditions = {
+    'the-olive-oil-cure': { kindle: 'B0DKFTY16L', paperback: 'B0DLCBPXSV' },
+    'olive-oil-cookbook': { kindle: 'B0H93B1PSJ' },
+    'the-facade-of-justice': { kindle: 'B0HDHKJQHP' }
+  };
+  series.forEach(function (s) {
+    (s.books || []).forEach(function (b) {
+      if (b.editionLang !== 'en' || !kdpEditions[b.id]) return;
+      var ids = kdpEditions[b.id];
+      b.amazonEditions = { kindle: 'https://www.amazon.com/dp/' + ids.kindle };
+      if (ids.paperback) b.amazonEditions.paperback = 'https://www.amazon.com/dp/' + ids.paperback;
+      if (!b.amazon) b.amazon = b.amazonEditions.kindle;
+    });
+  });
+
   var latest = {
     'hvordan-makt-fungerer': '2026-08-26T17:58:22Z',
     'the-cables-beneath-the-world': '2026-08-26T17:55:01Z',

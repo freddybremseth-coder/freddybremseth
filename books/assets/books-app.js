@@ -350,7 +350,7 @@
     var featuredIds = LANG === 'no'
       ? ['guide-altea-no','guide-benidorm-no','the-facade-of-justice','growing-premium-olives','olive-oil-cookbook']
       : LANG === 'en'
-        ? ['guide-costa-blanca','growing-premium-olives','olive-oil-cookbook','the-facade-of-justice']
+        ? ['the-olive-oil-cure','olive-oil-cookbook','guide-costa-blanca','the-facade-of-justice','growing-premium-olives']
         : ['olive-oil-cookbook','growing-premium-olives','the-facade-of-justice'];
     var featuredBooks = featuredIds.map(findBook).filter(function (f) {
       return f && bookMatchesLang(f.book, LANG);
@@ -596,7 +596,12 @@
       quote +
       '<div class="buy-row">' +
       '<button class="btn btn-primary" data-buy="' + esc(b.id) + '">' + esc(t('buyButtonLabel')) + '</button>' +
-      (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">' + esc(t('printButtonLabel')) + '</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>') +
+      (b.amazonEditions ? Object.keys(b.amazonEditions).map(function (format) {
+        var url = b.amazonEditions[format];
+        if (!/^https:\/\//i.test(url)) return '';
+        var label = format === 'kindle' ? 'Amazon · Kindle' : (LANG === 'no' ? 'Amazon · Papirbok' : LANG === 'es' ? 'Amazon · Tapa blanda' : 'Amazon · Paperback');
+        return '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
+      }).join('') : (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">Amazon</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>')) +
       '</div>' +
       '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(t('bundleSeriesButtonLabel')) + '</a>' +
       '<p class="small-print">' + esc(t('storesNote')) + '</p>' +
