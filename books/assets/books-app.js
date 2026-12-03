@@ -673,6 +673,16 @@
   /* ---------- mount + SEO meta ---------- */
   function setMeta() {
     document.documentElement.lang = LANG;
+    // Keep the editorial metadata on matching, prerendered guide pages.
+    // A generic SPA fallback still needs route-specific metadata below.
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (R.view === 'book' && /^guide-[a-z0-9-]+$/.test(R.slug || '') && canonical) {
+      try {
+        var canonicalPath = new URL(canonical.href).pathname.replace(/\/+$/, '');
+        var currentPath = location.pathname.replace(/\/+$/, '');
+        if (canonicalPath === currentPath && document.querySelector('script[type="application/ld+json"]')) return;
+      } catch (_) {}
+    }
     var title = 'Freddy Bremseth';
     var desc = t('heroSubtitle');
     if (R.view === 'book') { var f = findBook(R.slug); if (f) { title = f.book.title + ' — Freddy Bremseth'; desc = pick(f.book.descShort) || desc; } }
