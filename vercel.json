@@ -37,7 +37,7 @@
           "value": "books.freddybremseth.com"
         }
       ],
-      "src": "/en/book/(guide-costa-blanca|guide-altea-en|guide-benidorm-en)/?",
+      "src": "/en/book/(guide-albir-en|guide-altea-en|guide-benidorm-en|guide-calpe-en|guide-costa-blanca|guide-denia-en|guide-el-campello-en|guide-finestrat-en|guide-la-nucia-en|guide-lalfas-albir-en|guide-mutxamel-en|guide-polop-en|guide-sant-joan-en)/?",
       "dest": "/books/seo/en/$1.html"
     },
     {
@@ -47,7 +47,7 @@
           "value": "books.freddybremseth.com"
         }
       ],
-      "src": "/book/(guide-altea-no|guide-benidorm-no)/?",
+      "src": "/book/(guide-albir-no|guide-altea-no|guide-benidorm-no|guide-calpe-no|guide-denia-no|guide-el-campello-no|guide-finestrat-no|guide-la-nucia-no|guide-lalfas-albir-no|guide-moraira-no|guide-mutxamel-no|guide-polop-no)/?",
       "dest": "/books/seo/no/$1.html"
     },
     {
