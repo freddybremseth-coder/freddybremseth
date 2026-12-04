@@ -1220,4 +1220,22 @@
     <loc>https://books.freddybremseth.com/en/book/guide-sant-joan-en</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/guide-sant-joan-en"/>
   </url>
+  <url>
+    <loc>https://books.freddybremseth.com/book/laer-aa-smake-olivenolje-no</loc>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/laer-aa-smake-olivenolje-no"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/book/laer-aa-smake-vin-no</loc>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/laer-aa-smake-vin-no"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/book/freden-til-salgs-no</loc>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/freden-til-salgs-no"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/peace-for-sale-en"/>
+  </url>
+  <url>
+    <loc>https://books.freddybremseth.com/en/book/peace-for-sale-en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://books.freddybremseth.com/en/book/peace-for-sale-en"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://books.freddybremseth.com/book/freden-til-salgs-no"/>
+  </url>
 </urlset>

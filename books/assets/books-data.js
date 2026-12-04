@@ -382,8 +382,8 @@ window.BOOKS_SERIES = [
       "en": "Nonfiction · Power and geopolitics"
     },
     "count": {
-      "no": "6 bøker",
-      "en": "6 books"
+      "no": "8 bøker",
+      "en": "8 books"
     },
     "desc": {
       "no": "En pågående undersøkelse av hvordan global makt faktisk fungerer - gjennom overlappende interesser og institusjoner som former utfallet uten at noen har full kontroll.",
@@ -392,6 +392,38 @@ window.BOOKS_SERIES = [
     "cover": "assets/covers/makten-bak-kulissene-series.png",
     "placeholderCount": 0,
     "books": [
+      {
+        "id": "freden-til-salgs-no",
+        "title": "Freden til salgs?",
+        "subtitle": "Makt, milliarder og kampen om Ukrainas fremtid",
+        "cover": null,
+        "editionLang": "no",
+        "descShort": {
+          "no": "En undersøkende sakprosabok om makt, økonomiske interesser og kampen om Ukrainas fremtid."
+        },
+        "descFull": {
+          "no": "En undersøkende sakprosabok om makt, økonomiske interesser og kampen om Ukrainas fremtid."
+        },
+        "distributionStatus": "pending",
+        "workId": "peace-for-sale",
+        "alternateEdition": "peace-for-sale-en"
+      },
+      {
+        "id": "peace-for-sale-en",
+        "title": "Peace for Sale?",
+        "subtitle": "Power, Billions, and the Fight for Ukraine’s Future",
+        "cover": null,
+        "editionLang": "en",
+        "descShort": {
+          "en": "An investigative nonfiction book exploring power, economic interests, and the fight for Ukraine’s future."
+        },
+        "descFull": {
+          "en": "An investigative nonfiction book exploring power, economic interests, and the fight for Ukraine’s future."
+        },
+        "distributionStatus": "pending",
+        "workId": "peace-for-sale",
+        "alternateEdition": "freden-til-salgs-no"
+      },
       {
         "id": "krig-kapital",
         "title": "Krig, Kapital og kampen om den nye verdensordenen",
@@ -501,8 +533,8 @@ window.BOOKS_SERIES = [
       "en": "Nonfiction · Mediterranean living"
     },
     "count": {
-      "no": "9 bøker",
-      "en": "9 books"
+      "no": "11 bøker",
+      "en": "11 books"
     },
     "desc": {
       "no": "Oliven, polyfenoler, regenerativt jordbruk og livet på Costa Blanca - bygget på mer enn tretti års interesse for vin og terroir og familiens egen økologiske olivengård i Biar, Alicante.",
@@ -511,6 +543,34 @@ window.BOOKS_SERIES = [
     "cover": "assets/covers/mediterraneo-vital-series.png",
     "placeholderCount": 0,
     "books": [
+      {
+        "id": "laer-aa-smake-olivenolje-no",
+        "title": "Lær å smake olivenolje",
+        "subtitle": "En praktisk guide til smak, kvalitet og opplevelser",
+        "cover": null,
+        "editionLang": "no",
+        "descShort": {
+          "no": "En praktisk innføring i olivenoljens smak, aroma og kvalitet, med smakeøvelser og kunnskap om olivensorter, produksjon og bruk i mat."
+        },
+        "descFull": {
+          "no": "En praktisk innføring i olivenoljens smak, aroma og kvalitet, med smakeøvelser og kunnskap om olivensorter, produksjon og bruk i mat."
+        },
+        "distributionStatus": "pending"
+      },
+      {
+        "id": "laer-aa-smake-vin-no",
+        "title": "Lær å smake vin",
+        "subtitle": "En praktisk guide til vinens smak, stil og verden",
+        "cover": null,
+        "editionLang": "no",
+        "descShort": {
+          "no": "En praktisk guide til å forstå og vurdere vinens smak og stil, med særlig vekt på Jumilla, Ribera del Duero og Toro."
+        },
+        "descFull": {
+          "no": "En praktisk guide til å forstå og vurdere vinens smak og stil, med særlig vekt på Jumilla, Ribera del Duero og Toro."
+        },
+        "distributionStatus": "pending"
+      },
       {
         "id": "the-olive-oil-cure",
         "title": "The Olive Oil Cure",

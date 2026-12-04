@@ -37,6 +37,26 @@
           "value": "books.freddybremseth.com"
         }
       ],
+      "src": "/en/book/(peace-for-sale-en)/?",
+      "dest": "/books/seo/en/$1.html"
+    },
+    {
+      "has": [
+        {
+          "type": "host",
+          "value": "books.freddybremseth.com"
+        }
+      ],
+      "src": "/book/(laer-aa-smake-olivenolje-no|laer-aa-smake-vin-no|freden-til-salgs-no)/?",
+      "dest": "/books/seo/no/$1.html"
+    },
+    {
+      "has": [
+        {
+          "type": "host",
+          "value": "books.freddybremseth.com"
+        }
+      ],
       "src": "/en/book/(guide-albir-en|guide-altea-en|guide-benidorm-en|guide-calpe-en|guide-costa-blanca|guide-denia-en|guide-el-campello-en|guide-finestrat-en|guide-la-nucia-en|guide-lalfas-albir-en|guide-mutxamel-en|guide-polop-en|guide-sant-joan-en)/?",
       "dest": "/books/seo/en/$1.html"
     },
