@@ -27,6 +27,16 @@
           "value": "books.freddybremseth.com"
         }
       ],
+      "src": "/market-test/?",
+      "dest": "/books/market-test.html"
+    },
+    {
+      "has": [
+        {
+          "type": "host",
+          "value": "books.freddybremseth.com"
+        }
+      ],
       "src": "/(sitemap\\.xml|robots\\.txt)",
       "dest": "/books/$1"
     },
