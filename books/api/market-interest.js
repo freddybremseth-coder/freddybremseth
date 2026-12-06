@@ -27,12 +27,13 @@ async function handler(req,res) {
   if (req.headers.origin !== 'https://books.freddybremseth.com' || req.headers['x-market-interest'] !== '1' || !String(req.headers['content-type']||'').startsWith('application/json')) return res.status(403).json({error:'origin_or_action_required'});
   const row=parseSignal(readBody(req));
   if(!row)return res.status(400).json({error:'invalid_signal'});
-  const saved=await sb.from('book_market_interest_signals').insert(row);
-  if(!saved.error)return res.status(201).json({recorded:true,duplicate:false});
-  if(saved.error.code==='23505'){
-    const prior=await sb.from('book_market_interest_signals').select('id,experiment_key,offer_key,source_channel,price_cents,currency').eq('id',row.id).maybeSingle();
-    if(!prior.error&&prior.data&&Object.keys(row).every(k=>prior.data[k]===row[k]))return res.status(200).json({recorded:true,duplicate:true});
-    return res.status(409).json({error:'signal_conflict'});
+  const saved=await sb.rpc('record_book_market_interest',{p_id:row.id,p_offer:row.offer_key,p_source:row.source_channel});
+  if(!saved.error){
+    if(saved.data==='recorded')return res.status(201).json({recorded:true,duplicate:false});
+    if(saved.data==='duplicate')return res.status(200).json({recorded:true,duplicate:true});
+    if(saved.data==='conflict')return res.status(409).json({error:'signal_conflict'});
+    if(saved.data==='invalid')return res.status(400).json({error:'invalid_signal'});
+    if(saved.data==='rate_limited')return res.status(429).json({error:'pilot_rate_limited'});
   }
   return res.status(503).json({error:'pilot_unavailable'});
 }
