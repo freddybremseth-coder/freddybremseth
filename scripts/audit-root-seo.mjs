@@ -45,8 +45,21 @@ for (const file of core) {
   one(html.toLowerCase(), "<h1", "H1", file);
   one(html, 'rel="canonical"', "canonical", file);
   if (!html.includes('application/ld+json')) errors.push(`${file}: structured data missing`);
-  if (!html.includes('/assets/freddy-2027.css')) errors.push(`${file}: 2027 design system missing`);
-  if (!html.includes('/assets/freddy-2027.js')) errors.push(`${file}: progressive enhancement missing`);
+  if (file === "artikler/index.html") {
+    // The editorial hub intentionally uses its own design and enhancement
+    // stack. Verify its actual static content, navigation and feed fallback,
+    // not the unrelated landing-page script.
+    for (const token of ['href="/artikler/editorial.css', 'src="/artikler/menu.js" defer', 'src="/artikler/journal.js" defer', 'class="hub"', 'class="article-grid"', 'class="filters"', 'id="articles-app"']) {
+      if (!html.includes(token)) errors.push(`${file}: editorial hub contract missing ${token}`);
+    }
+    const menu = read("artikler/menu.js");
+    const journal = read("artikler/journal.js");
+    for (const token of ["aria-expanded", "article-main-menu"]) if (!menu.includes(token)) errors.push(`artikler/menu.js: missing ${token}`);
+    for (const token of ["aria-pressed", "card.hidden", "feed unavailable", "Fagartiklene over er fortsatt tilgjengelige"]) if (!journal.includes(token)) errors.push(`artikler/journal.js: missing ${token}`);
+  } else {
+    if (!html.includes('/assets/freddy-2027.css')) errors.push(`${file}: 2027 design system missing`);
+    if (!html.includes('/assets/freddy-2027.js')) errors.push(`${file}: progressive enhancement missing`);
+  }
 
   const title = between(html, "<title>", "</title>").trim();
   const desc = metaDescription(html).trim();
