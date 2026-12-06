@@ -18,6 +18,11 @@ async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({error:'method_not_allowed'});
   if (process.env.BOOK_MARKET_PILOT_ENABLED !== 'true') return res.status(503).json({error:'pilot_not_active'});
+  // Never send experiment data to a different project from the RealtyFlow
+  // result dashboard. URL is checked server-side; credentials stay secret.
+  let targetMatches=false;
+  try {targetMatches=new URL(process.env.SUPABASE_URL||'').hostname==='ereapsfcsqtdmzosgnnn.supabase.co';}catch(_){}
+  if(!targetMatches)return res.status(503).json({error:'pilot_unavailable'});
   const sb=getSupabase();
   if (!sb) return res.status(503).json({error:'pilot_unavailable'});
   if (req.method==='GET') {
