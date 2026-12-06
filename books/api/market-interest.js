@@ -17,22 +17,32 @@ async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({error:'method_not_allowed'});
   if (process.env.BOOK_MARKET_PILOT_ENABLED !== 'true') return res.status(503).json({error:'pilot_not_active'});
-  // Never send experiment data to a different project from the RealtyFlow
-  // result dashboard. URL is checked server-side; credentials stay secret.
+  // Root deployment has no nested package installation. Use the existing
+  // server-side credential with a fixed, verified REST origin, never a browser key.
   let targetMatches=false;
-  try {targetMatches=new URL(process.env.SUPABASE_URL||'').hostname==='ereapsfcsqtdmzosgnnn.supabase.co';}catch(_){}
-  if(!targetMatches)return res.status(503).json({error:'pilot_unavailable'});
-  const { getSupabase, readBody } = require('./_supabase');
-  const sb=getSupabase();
-  if (!sb) return res.status(503).json({error:'pilot_unavailable'});
-  if (req.method==='GET') {
-    const {error}=await sb.from('book_market_interest_signals').select('id').limit(1);
-    return error?res.status(503).json({error:'pilot_unavailable'}):res.status(200).json({available:true,experiment});
+  try {targetMatches=new URL(process.env.SUPABASE_URL||'').origin==='https://ereapsfcsqtdmzosgnnn.supabase.co';}catch(_){}
+  const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!targetMatches||!secret)return res.status(503).json({error:'pilot_unavailable'});
+  async function rpc(name,args){
+    try{
+      const response=await fetch('https://ereapsfcsqtdmzosgnnn.supabase.co/rest/v1/rpc/'+name,{
+        method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},
+        body:JSON.stringify(args),signal:AbortSignal.timeout(8000),redirect:'error'
+      });
+      if(!response.ok)return {error:true};
+      return {data:await response.json()};
+    }catch(_){return {error:true};}
+  }
+  if(req.method==='GET'){
+    const result=await rpc('book_market_interest_summary',{});
+    return result.error||!Array.isArray(result.data)?res.status(503).json({error:'pilot_unavailable'}):res.status(200).json({available:true,experiment});
   }
   if (req.headers.origin !== 'https://books.freddybremseth.com' || req.headers['x-market-interest'] !== '1' || !String(req.headers['content-type']||'').startsWith('application/json')) return res.status(403).json({error:'origin_or_action_required'});
-  const row=parseSignal(readBody(req));
+  let body=req.body;
+  if(typeof body==='string'){try{body=JSON.parse(body);}catch(_){body=null;}}
+  const row=parseSignal(body);
   if(!row)return res.status(400).json({error:'invalid_signal'});
-  const saved=await sb.rpc('record_book_market_interest',{p_id:row.id,p_offer:row.offer_key,p_source:row.source_channel});
+  const saved=await rpc('record_book_market_interest',{p_id:row.id,p_offer:row.offer_key,p_source:row.source_channel});
   if(!saved.error){
     if(saved.data==='recorded')return res.status(201).json({recorded:true,duplicate:false});
     if(saved.data==='duplicate')return res.status(200).json({recorded:true,duplicate:true});

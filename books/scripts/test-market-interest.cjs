@@ -39,3 +39,37 @@ test('enabled pilot refuses a different database without loading the database cl
    if(previousUrl===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=previousUrl;
  }
 });
+
+test('root function reaches fixed database RPCs and never returns raw counts or credentials',async()=>{
+ const rootHandler=require('../../api/books-market-interest.js');
+ const keys=['BOOK_MARKET_PILOT_ENABLED','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];
+ const prev=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ const originalFetch=global.fetch;
+ const calls=[];
+ process.env.BOOK_MARKET_PILOT_ENABLED='true';
+ process.env.SUPABASE_URL='https://ereapsfcsqtdmzosgnnn.supabase.co';
+ process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-only-not-a-real-key';
+ global.fetch=async(url,options)=>{
+   calls.push({url,body:JSON.parse(options.body),method:options.method,redirect:options.redirect});
+   assert.equal(options.headers.apikey,'fixture-only-not-a-real-key');
+   return {ok:true,json:async()=>url.endsWith('book_market_interest_summary')?[{signals:123}]: 'recorded'};
+ };
+ let status;
+ const res={setHeader(){},status(s){status=s;return this;},json(body){return body;}};
+ try{
+   assert.deepEqual(await rootHandler({method:'GET',headers:{}},res),{available:true,experiment:'books-pilot-20261205-v1'});
+   assert.equal(status,200);
+   assert.equal(calls.length,1);
+   const payload={eventId:'12345678-1234-4234-8234-123456789abc',offer:'olive-guide',source:'donaanna'};
+   assert.deepEqual(await rootHandler({method:'POST',headers:{origin:'https://books.freddybremseth.com','x-market-interest':'1','content-type':'application/json'},body:payload},res),{recorded:true,duplicate:false});
+   assert.equal(status,201);
+   assert.equal(calls.length,2);
+   assert.deepEqual(calls[1].body,{p_id:payload.eventId,p_offer:'olive-guide',p_source:'donaanna'});
+   assert.ok(calls.every(c=>c.url.startsWith('https://ereapsfcsqtdmzosgnnn.supabase.co/rest/v1/rpc/')&&c.method==='POST'&&c.redirect==='error'));
+   await rootHandler({method:'POST',headers:{origin:'https://example.invalid'},body:payload},res);
+   assert.equal(status,403);assert.equal(calls.length,2);
+ }finally{
+   global.fetch=originalFetch;
+   for(const k of keys){if(prev[k]===undefined)delete process.env[k];else process.env[k]=prev[k];}
+ }
+});
