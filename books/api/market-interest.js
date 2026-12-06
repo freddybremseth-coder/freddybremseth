@@ -1,5 +1,4 @@
 // Separate anonymous, non-binding market experiment. No checkout or lead.
-const { getSupabase, readBody } = require('./_supabase');
 const experiment = 'books-pilot-20261205-v1';
 const offers = Object.freeze({
   'spain-guide': 999, 'spain-toolkit': 2900,
@@ -23,6 +22,7 @@ async function handler(req,res) {
   let targetMatches=false;
   try {targetMatches=new URL(process.env.SUPABASE_URL||'').hostname==='ereapsfcsqtdmzosgnnn.supabase.co';}catch(_){}
   if(!targetMatches)return res.status(503).json({error:'pilot_unavailable'});
+  const { getSupabase, readBody } = require('./_supabase');
   const sb=getSupabase();
   if (!sb) return res.status(503).json({error:'pilot_unavailable'});
   if (req.method==='GET') {
