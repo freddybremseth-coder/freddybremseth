@@ -15,7 +15,12 @@ const rules = cfg.routes.filter(rule =>
   rule.has?.some(condition => condition.type === "host" && condition.value === "books.freddybremseth.com") &&
   rule.dest?.startsWith("/books/seo/") && rule.src.includes("/book/")
 );
-assert.equal(rules.length, 2, "Expected one localized and one Norwegian book route");
+// The root has separate narrow rules for checked-in regional guides, plus
+// general localized and Norwegian rules. The invariant is exact resolution,
+// not the number of rules. All sitemap pages below still require one match.
+assert.ok(rules.some(rule => rule.src.startsWith("/(en|es)/book/")), "General localized route missing");
+assert.ok(rules.some(rule => rule.src.startsWith("/book/") && rule.dest === "/books/seo/no/$1.html"), "Norwegian route missing");
+assert.ok(rules.some(rule => rule.src.startsWith("/en/book/") && rule.dest === "/books/seo/en/$1.html"), "English guide route missing");
 
 for (const pagePath of urls) {
   const captures = rules.map(rule => ({
@@ -68,3 +73,11 @@ for (const notYetStatic of ["/book/guide-polop-en", "/en/book/unlisted-valid-slu
     "Do not route catalog-only book URLs to nonexistent committed SEO files: " + notYetStatic);
 }
 console.log("PASS unlisted Books slugs preserve the existing catalogue fallback, not a missing-file rewrite");
+const marketPath = "/market-test";
+const marketMatches = hostRules.slice(0, fallbackIndex).filter(rule => new RegExp("^" + rule.src + "$").test(marketPath));
+assert.equal(marketMatches.length, 1, "Market research must have one explicit route");
+assert.equal(marketMatches[0].dest, "/books/market-test.html");
+assert.ok(!sitemap.includes(origin + marketPath), "Unlaunched market test must not be indexed");
+const marketHtml = fs.readFileSync(path.join(root,"books/market-test.html"),"utf8");
+assert.match(marketHtml, /name="robots" content="noindex,follow"/);
+console.log("PASS market research route is explicit and non-indexable");
