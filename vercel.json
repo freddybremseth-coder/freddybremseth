@@ -7,6 +7,16 @@
           "value": "books.freddybremseth.com"
         }
       ],
+      "src": "/api/growth-event/?",
+      "dest": "/api/books-growth-event"
+    },
+    {
+      "has": [
+        {
+          "type": "host",
+          "value": "books.freddybremseth.com"
+        }
+      ],
       "src": "/api/market-interest/?",
       "dest": "/api/books-market-interest"
     },
