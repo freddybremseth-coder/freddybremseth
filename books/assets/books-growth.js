@@ -13,20 +13,17 @@
     try { return new URLSearchParams(location.search).get(name); } catch (_) { return null; }
   }
 
-  function send(eventType, bookSlug, metadata) {
+  function send(eventType, bookSlug) {
     if (!bookSlug || !eventType) return;
     var payload = {
       eventType: eventType,
       bookSlug: bookSlug,
       locale: currentLocale(),
       path: location.pathname,
-      referrer: document.referrer || null,
       utmSource: query('utm_source'),
       utmMedium: query('utm_medium'),
       utmCampaign: query('utm_campaign'),
-      utmContent: query('utm_content'),
-      utmTerm: query('utm_term'),
-      metadata: metadata || {}
+      utmContent: query('utm_content')
     };
     var body = JSON.stringify(payload);
     try {
@@ -57,7 +54,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var slug = currentBookSlug();
-    if (slug) send('book_view', slug, { source: 'page' });
+    if (slug) send('book_view', slug);
   });
 
   document.addEventListener('click', function (e) {
@@ -68,27 +65,27 @@
     var href = el.getAttribute && el.getAttribute('href');
 
     if (el.matches && el.matches('[data-buy]')) {
-      send('direct_buy_click', el.getAttribute('data-buy') || pageSlug, { destination: 'direct_checkout' });
+      send('direct_buy_click', el.getAttribute('data-buy') || pageSlug);
       return;
     }
 
     if (href && /amazon\.[^/]+\//i.test(href)) {
-      send('amazon_click', pageSlug, { destination: href });
+      send('amazon_click', pageSlug);
       return;
     }
 
     if (href && /assets\/samples\//i.test(href)) {
-      send('sample_click', pageSlug, { destination: href });
+      send('sample_click', pageSlug);
       return;
     }
 
     var targetSlug = href ? slugFromBookHref(href) : null;
     if (targetSlug && /\/topics\//.test(location.pathname)) {
-      send('topic_to_book_click', targetSlug, { source_path: location.pathname });
+      send('topic_to_book_click', targetSlug);
       return;
     }
     if (targetSlug && /\/series\//.test(location.pathname)) {
-      send('series_to_book_click', targetSlug, { source_path: location.pathname });
+      send('series_to_book_click', targetSlug);
     }
   }, true);
 })();
