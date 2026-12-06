@@ -49,4 +49,17 @@ begin
 end $$;
 revoke all on function public.record_book_market_interest(uuid,text,text) from public,anon,authenticated,service_role;
 grant execute on function public.record_book_market_interest(uuid,text,text) to service_role;
+-- Return only aggregate event counts; no raw request tokens or identities.
+create function public.book_market_interest_summary()
+returns table(offer_key text, source_channel text, signals bigint, signals_7d bigint)
+language sql stable security invoker set search_path = pg_catalog, public as $$
+  select s.offer_key,s.source_channel,count(*) as signals,
+    count(*) filter(where s.created_at>=now()-interval '7 days') as signals_7d
+  from public.book_market_interest_signals s
+  where s.experiment_key='books-pilot-20261205-v1'
+  group by s.offer_key,s.source_channel
+  order by s.offer_key,s.source_channel;
+$$;
+revoke all on function public.book_market_interest_summary() from public,anon,authenticated,service_role;
+grant execute on function public.book_market_interest_summary() to service_role;
 commit;
