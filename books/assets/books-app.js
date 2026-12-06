@@ -606,7 +606,7 @@
       (descFull ? '<p class="desc">' + esc(descFull) + '</p>' : '<p class="desc" style="font-style:italic;color:var(--muted)">' + esc(t('descComing') || '') + '</p>') +
       quote +
       '<div class="buy-row">' +
-      '<button class="btn btn-primary" data-buy="' + esc(b.id) + '">' + esc(t('buyButtonLabel')) + '</button>' +
+      '<span class="small-print">' + esc(LANG === 'en' ? 'Direct ebook checkout is temporarily unavailable.' : LANG === 'es' ? 'La compra directa de libros electrónicos no está disponible temporalmente.' : 'Direkte kjøp av e-bøker er midlertidig utilgjengelig.') + '</span>' +
       (b.amazonEditions ? Object.keys(b.amazonEditions).map(function (format) {
         var url = b.amazonEditions[format];
         if (!/^https:\/\//i.test(url)) return '';
@@ -614,7 +614,7 @@
         return '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
       }).join('') : (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">Amazon</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>')) +
       '</div>' +
-      '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(t('bundleSeriesButtonLabel')) + '</a>' +
+      '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(LANG === 'en' ? 'Explore the series' : LANG === 'es' ? 'Explorar la serie' : 'Utforsk bokserien') + '</a>' +
       '<p class="small-print">' + esc(t('storesNote')) + '</p>' +
       lead +
       '</div></div></div></section>' + more;
