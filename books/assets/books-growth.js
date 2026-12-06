@@ -9,8 +9,17 @@
     return m ? decodeURIComponent(m[1]) : null;
   }
 
+  var allowedAttribution = {
+    utm_source: ['books','zenecohomes','donaanna','pinosoecolife','facebook','instagram','linkedin','newsletter','google','bing','chatgpt'],
+    utm_medium: ['referral','organic','social','email','cpc'],
+    utm_campaign: ['costa_blanca_books','olive_life','book_market_test'],
+    utm_content: ['property_detail','region_profile','region_showcase','recipe_article','olive_oil_article']
+  };
   function query(name) {
-    try { return new URLSearchParams(location.search).get(name); } catch (_) { return null; }
+    try {
+      var value = new URLSearchParams(location.search).get(name);
+      return (allowedAttribution[name] || []).indexOf(value) >= 0 ? value : null;
+    } catch (_) { return null; }
   }
 
   function send(eventType, bookSlug) {
