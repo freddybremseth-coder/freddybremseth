@@ -247,6 +247,15 @@
   }
 
   /* ---------- views ---------- */
+  function readerSurveyPanel() {
+    var copy = LANG === 'en'
+      ? ['Help choose the next practical guide','Which would you consider buying: a guide to buying property in Spain, running a small olive farm, or creating a Mediterranean homestead?','Take the reader survey','No purchase, reservation or payment.']
+      : LANG === 'es'
+        ? ['Ayuda a elegir la próxima guía práctica','¿Qué guía considerarías comprar: vivienda en España, un pequeño olivar o una finca mediterránea autosuficiente?','Participar en la encuesta (en inglés)','Sin compra, reserva ni pago.']
+        : ['Vær med og velg neste praktiske bok','Hvilken guide kunne du tenke deg å kjøpe: boligkjøp i Spania, en liten olivengård eller selvforsyning i middelhavsklima?','Delta i leserundersøkelsen (på engelsk)','Ingen kjøpsplikt, reservasjon eller betaling.'];
+    return '<section class="home-worlds"><div class="container home-worlds-grid"><div><p class="home-kicker">' + esc(LANG === 'en' ? 'Reader research' : LANG === 'es' ? 'Encuesta de lectores' : 'Leserundersøkelse') + '</p><h2>' + esc(copy[0]) + '</h2></div><div class="home-worlds-text"><p>' + esc(copy[1]) + '</p><p><a class="btn btn-primary" href="/market-test?source=books">' + esc(copy[2]) + ' →</a></p><p><small>' + esc(copy[3]) + '</small></p></div></div></section>';
+  }
+
   function viewHome() {
     var copy = LANG === 'en'
       ? {
@@ -428,6 +437,8 @@
       '</div></section>' +
 
       (featuredCards ? '<section class="home-latest-section"><div class="container"><div class="home-section-heading"><h2>' + esc(featuredHeading) + '</h2><a href="' + href('library') + '">' + esc(copy.allBooks) + ' →</a></div><div class="home-latest-grid">' + featuredCards + '</div></div></section>' : '') +
+
+      readerSurveyPanel() +
 
       '<section class="home-worlds"><div class="container home-worlds-grid"><div><p class="home-kicker">' + esc(copy.worldsKicker) + '</p><h2>' + esc(copy.worldsTitle) + '</h2></div>' +
         '<div class="home-worlds-text"><p>' + esc(copy.worldsText) + '</p></div></div></section>' +
