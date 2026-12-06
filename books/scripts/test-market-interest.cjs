@@ -25,3 +25,17 @@ test('pilot fails closed when disabled',async()=>{
  try{const body=await handler({method:'GET',headers:{}},res);assert.equal(status,503);assert.equal(body.error,'pilot_not_active');}
  finally{if(previous===undefined)delete process.env.BOOK_MARKET_PILOT_ENABLED;else process.env.BOOK_MARKET_PILOT_ENABLED=previous;}
 });
+
+test('enabled pilot refuses a different database without loading the database client',async()=>{
+ const previousFlag=process.env.BOOK_MARKET_PILOT_ENABLED;
+ const previousUrl=process.env.SUPABASE_URL;
+ process.env.BOOK_MARKET_PILOT_ENABLED='true';
+ process.env.SUPABASE_URL='https://wrong-project.supabase.co';
+ let status;
+ const res={setHeader(){},status(s){status=s;return this;},json(body){return body;}};
+ try{const body=await handler({method:'GET',headers:{}},res);assert.equal(status,503);assert.equal(body.error,'pilot_unavailable');}
+ finally{
+   if(previousFlag===undefined)delete process.env.BOOK_MARKET_PILOT_ENABLED;else process.env.BOOK_MARKET_PILOT_ENABLED=previousFlag;
+   if(previousUrl===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=previousUrl;
+ }
+});
