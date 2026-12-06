@@ -5,6 +5,9 @@ begin
      or has_table_privilege('authenticated','public.book_market_interest_signals','INSERT')
      or has_function_privilege('anon','public.record_book_market_interest(uuid,text,text)','EXECUTE')
      or has_function_privilege('authenticated','public.record_book_market_interest(uuid,text,text)','EXECUTE')
+     or has_function_privilege('anon','public.book_market_interest_summary()','EXECUTE')
+     or has_function_privilege('authenticated','public.book_market_interest_summary()','EXECUTE')
+     or not has_function_privilege('service_role','public.book_market_interest_summary()','EXECUTE')
      or has_table_privilege('service_role','public.book_market_interest_signals','UPDATE')
      or has_table_privilege('service_role','public.book_market_interest_signals','DELETE')
      or not has_function_privilege('service_role','public.record_book_market_interest(uuid,text,text)','EXECUTE')
@@ -28,6 +31,7 @@ begin
   if public.record_book_market_interest(gen_random_uuid(),'homestead-guide','pinosoecolife') is distinct from 'rate_limited' then raise exception 'Admission ceiling missing'; end if;
   if public.record_book_market_interest(first_id,'spain-guide','books') is distinct from 'duplicate' then raise exception 'Retry must remain idempotent at ceiling'; end if;
   if (select count(*) from public.book_market_interest_signals)<>15 then raise exception 'Unexpected row count'; end if;
+  if (select sum(signals) from public.book_market_interest_summary())<>15 or (select sum(signals_7d) from public.book_market_interest_summary())<>15 then raise exception 'Aggregate counts mismatch'; end if;
   if (select price_cents from public.book_market_interest_signals where id=first_id)<>999 then raise exception 'Wrong price'; end if;
 end $$;
 reset role;
