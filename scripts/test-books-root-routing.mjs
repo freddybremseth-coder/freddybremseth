@@ -81,3 +81,7 @@ assert.ok(!sitemap.includes(origin + marketPath), "Unlaunched market test must n
 const marketHtml = fs.readFileSync(path.join(root,"books/market-test.html"),"utf8");
 assert.match(marketHtml, /name="robots" content="noindex,follow"/);
 console.log("PASS market research route is explicit and non-indexable");
+
+const marketApiRule=hostRules.find(rule=>new RegExp("^"+rule.src+"$").test("/api/market-interest"));
+assert.equal(marketApiRule?.dest,"/api/books-market-interest","Market endpoint must resolve to deployed root function before generic Books API rule");
+assert.ok(fs.existsSync(path.join(root,"api/books-market-interest.js")),"Root market function missing");
