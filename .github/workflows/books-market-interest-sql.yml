@@ -1,0 +1,39 @@
+name: Books market interest SQL
+on:
+  pull_request:
+    paths:
+      - 'books/supabase/book-market-interest.draft.sql'
+      - 'books/supabase/test-book-market-interest.sql'
+      - '.github/workflows/books-market-interest-sql.yml'
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: market_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -h localhost -U postgres -d market_fixture -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin bypassrls;
+          grant usage on schema public to anon,authenticated,service_role;
+          alter default privileges in schema public grant select,insert,update,delete on tables to anon,authenticated,service_role;
+          SQL
+          psql -h localhost -U postgres -d market_fixture -v ON_ERROR_STOP=1 -f books/supabase/book-market-interest.draft.sql
+          psql -h localhost -U postgres -d market_fixture -v ON_ERROR_STOP=1 -f books/supabase/test-book-market-interest.sql
