@@ -17,6 +17,7 @@ function renderAt(pathname) {
     cover: 'assets/covers/cover-' + i + '.jpg',
     addedAt: i >= 24 ? '2026-09-' + String(i - 1).padStart(2, '0') + 'T10:00:00Z' : undefined,
     descFull: { no: 'Tekst', en: 'Text', es: 'Texto' },
+    ...(i === 26 ? { amazonEditions: {kindle:'https://www.amazon.com/dp/B000000000'} } : {}),
   }));
   const series = [{ id: 'test-series', title: { no: 'Testserie', en: 'Test series', es: 'Serie de prueba' }, desc: { no: 'Beskrivelse', en: 'Description', es: 'Descripción' }, books }];
   const rootEl = {
@@ -59,11 +60,18 @@ test('library keeps every book available instead of silently removing catalogue 
   assert.ok(html.includes('/book/test-book-26'));
 });
 
-test('book landing still renders a real book and its checkout control', () => {
-  const html = renderAt('/en/book/test-book-26');
-  assert.ok(html.includes('<h1>Test Book 26</h1>'));
-  assert.ok(html.includes('data-buy="test-book-26"'));
-  assert.ok(html.includes('/en/series/test-series'));
+test('book landing preserves Amazon and series navigation while direct checkout is unavailable', () => {
+  for (const [prefix,notice] of [['','Direkte kjøp av e-bøker er midlertidig utilgjengelig.'],['/en','Direct ebook checkout is temporarily unavailable.'],['/es','La compra directa de libros electrónicos no está disponible temporalmente.']]) {
+    const html = renderAt(prefix+'/book/test-book-26');
+    assert.ok(html.includes('<h1>Test Book 26</h1>'));
+    assert.ok(!html.includes('data-buy='), 'Broken checkout must not be offered');
+    assert.ok(html.includes(notice));
+    assert.ok(html.includes('https://www.amazon.com/dp/B000000000'));
+    assert.ok(html.includes(prefix+'/series/test-series'));
+  }
+  const noAmazon = renderAt('/en/book/test-book-25');
+  assert.ok(!noAmazon.includes('data-buy='));
+  assert.ok(noAmazon.includes('Amazon link not listed'));
 });
 
 test('retired post-render latest script no longer ships in entry or injected generated HTML', () => {
