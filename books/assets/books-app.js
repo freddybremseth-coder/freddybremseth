@@ -560,6 +560,29 @@
       '</div></section>';
   }
 
+  // Editorial reader guidance based on the existing catalogue descriptions.
+  // No new edition, health promise, bestseller claim or exclusive content.
+  function oliveReadingPanel(b) {
+    var cure = b.id === 'the-olive-oil-cure';
+    if (!cure && b.id !== 'olive-oil-cookbook') return '';
+    if (bookEditionLang(b) !== 'en') return '';
+    var otherId = cure ? 'olive-oil-cookbook' : 'the-olive-oil-cure';
+    var other = findBook(otherId);
+    var copy = LANG === 'no' ? (cure
+      ? ['For deg som vil forstå olivenolje','Olivenolje og kvalitet','Råvare, ferskhet og produksjon','Polyfenoler og forskningen om helse','Vil du heller begynne på kjøkkenet?']
+      : ['For deg som vil lage middelhavsmat','100 enkle oppskrifter','14-dagers måltidsplan','Praktiske tips til bruk av extra virgin olivenolje','Vil du først forstå olivenoljens kvalitet?'])
+      : LANG === 'es' ? (cure
+      ? ['Para entender el aceite de oliva','Aceite de oliva y calidad','Materia prima, frescura y elaboración','Polifenoles e investigación sobre salud','¿Prefieres comenzar en la cocina?']
+      : ['Para cocinar al estilo mediterráneo','100 recetas sencillas','Plan de comidas de 14 días','Consejos para usar aceite de oliva virgen extra','¿Quieres entender primero la calidad del aceite?'])
+      : (cure
+      ? ['For readers who want to understand olive oil','Olive oil and quality','Freshness, raw ingredients and production','Polyphenols and health research','Prefer to start in the kitchen?']
+      : ['For readers who want to cook Mediterranean food','100 simple recipes','A 14-day meal plan','Practical extra virgin olive oil tips','Want to understand olive oil quality first?']);
+    var language = LANG === 'no' ? 'Boken er på engelsk.' : LANG === 'es' ? 'El libro está en inglés.' : 'English-language edition.';
+    var otherLink = other && bookEditionLang(other.book) === 'en'
+      ? '<p>' + esc(copy[4]) + ' <a href="/en/book/' + esc(otherId) + '">' + esc(other.book.title) + ' →</a></p>' : '';
+    return '<aside class="lead-panel"><h3>' + esc(copy[0]) + '</h3><ul>' + copy.slice(1,4).map(function(item){return '<li>' + esc(item) + '</li>';}).join('') + '</ul><p class="small-print">' + esc(language) + '</p>' + otherLink + '</aside>';
+  }
+
   function viewBook() {
     var f = findBook(R.slug);
     if (!f) return notFound();
@@ -604,6 +627,7 @@
       '<p class="kicker">' + esc(pick(s.title)) + (b.subtitle ? ' · ' + esc(b.subtitle) : '') + '</p>' +
       '<h1>' + esc(b.title) + '</h1>' +
       (descFull ? '<p class="desc">' + esc(descFull) + '</p>' : '<p class="desc" style="font-style:italic;color:var(--muted)">' + esc(t('descComing') || '') + '</p>') +
+      oliveReadingPanel(b) +
       quote +
       '<div class="buy-row">' +
       '<span class="small-print">' + esc(LANG === 'en' ? 'Direct ebook checkout is temporarily unavailable.' : LANG === 'es' ? 'La compra directa de libros electrónicos no está disponible temporalmente.' : 'Direkte kjøp av e-bøker er midlertidig utilgjengelig.') + '</span>' +
@@ -611,7 +635,8 @@
         var url = b.amazonEditions[format];
         if (!/^https:\/\//i.test(url)) return '';
         var label = format === 'kindle' ? 'Amazon · Kindle' : (LANG === 'no' ? 'Amazon · Papirbok' : LANG === 'es' ? 'Amazon · Tapa blanda' : 'Amazon · Paperback');
-        return '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
+        var primary = format === 'kindle' && (b.id === 'the-olive-oil-cure' || b.id === 'olive-oil-cookbook') && bookEditionLang(b) === 'en';
+        return '<a class="btn ' + (primary ? 'btn-primary' : 'btn-secondary') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
       }).join('') : (b.amazon && /^https:\/\//i.test(b.amazon) ? '<a class="btn btn-secondary" href="' + esc(b.amazon) + '" target="_blank" rel="noopener noreferrer">Amazon</a>' : '<span class="small-print">' + esc(LANG === 'en' ? 'Amazon link not listed' : LANG === 'es' ? 'Enlace de Amazon no disponible' : 'Amazon-lenke ikke registrert') + '</span>')) +
       '</div>' +
       '<a class="bundle-link" href="' + href('series', s.id) + '">' + esc(LANG === 'en' ? 'Explore the series' : LANG === 'es' ? 'Explorar la serie' : 'Utforsk bokserien') + '</a>' +

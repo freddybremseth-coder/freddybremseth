@@ -10,7 +10,7 @@ const appSource = fs.readFileSync(path.join(root, 'assets/books-app.js'), 'utf8'
 const staticHome = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const injectors = fs.readFileSync(path.join(root, 'scripts/inject-sample-scripts.mjs'), 'utf8');
 
-function renderAt(pathname) {
+function renderAt(pathname, additionalBooks = []) {
   const books = Array.from({ length: 27 }, (_, i) => ({
     id: i === 0 ? 'hvem-eier-virkeligheten' : 'test-book-' + i,
     title: 'Test Book ' + i,
@@ -19,6 +19,7 @@ function renderAt(pathname) {
     descFull: { no: 'Tekst', en: 'Text', es: 'Texto' },
     ...(i === 26 ? { amazonEditions: {kindle:'https://www.amazon.com/dp/B000000000'} } : {}),
   }));
+  books.push(...additionalBooks);
   const series = [{ id: 'test-series', title: { no: 'Testserie', en: 'Test series', es: 'Serie de prueba' }, desc: { no: 'Beskrivelse', en: 'Description', es: 'Descripción' }, books }];
   const rootEl = {
     innerHTML: '',
@@ -77,4 +78,23 @@ test('book landing preserves Amazon and series navigation while direct checkout 
 test('retired post-render latest script no longer ships in entry or injected generated HTML', () => {
   assert.ok(!staticHome.includes('src="/assets/books-latest.js"'));
   assert.ok(!injectors.includes("'<script src=\"/assets/books-latest.js\"></script>'"));
+});
+
+test('olive reading guidance keeps verified-format purchase options and complementary English books distinct', () => {
+  const fixtures=[
+    {id:'the-olive-oil-cure',title:'The Olive Oil Cure',editionLang:'en',amazonEditions:{kindle:'https://www.amazon.com/dp/B0DKFTY16L',paperback:'https://www.amazon.com/dp/B0DLCBPXSV'}},
+    {id:'olive-oil-cookbook',title:'The Mediterranean Olive Oil Cookbook for Beginners',editionLang:'en',amazonEditions:{kindle:'https://www.amazon.com/dp/B0H93B1PSJ'}}
+  ];
+  const cure=renderAt('/en/book/the-olive-oil-cure',fixtures);
+  assert.ok(cure.includes('Polyphenols and health research'));
+  assert.ok(cure.includes('/en/book/olive-oil-cookbook'));
+  assert.ok(cure.includes('btn btn-primary" href="https://www.amazon.com/dp/B0DKFTY16L"'));
+  assert.ok(cure.includes('https://www.amazon.com/dp/B0DLCBPXSV'));
+  assert.ok(!cure.includes('data-buy='));
+  const cookbook=renderAt('/en/book/olive-oil-cookbook',fixtures);
+  assert.ok(cookbook.includes('100 simple recipes'));
+  assert.ok(cookbook.includes('A 14-day meal plan'));
+  assert.ok(cookbook.includes('/en/book/the-olive-oil-cure'));
+  assert.ok(cookbook.includes('btn btn-primary" href="https://www.amazon.com/dp/B0H93B1PSJ"'));
+  assert.ok(!cookbook.includes('data-buy='));
 });
