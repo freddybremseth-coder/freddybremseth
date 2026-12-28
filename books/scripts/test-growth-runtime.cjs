@@ -18,3 +18,13 @@ test('reject other origins and non-POST methods before database access',async()=
  await handler({method:'GET',headers:{}},res);assert.equal(status,405);
  await handler({method:'POST',headers:{origin:'https://example.invalid'},body:event},res);assert.equal(status,403);
 });
+
+test('retain narrowly scoped Freddy organic post identifiers and strip arbitrary values',()=>{
+ const tagged={...event,utmSource:'facebook',utmMedium:'organic',utmCampaign:'freddyb_books_art',utmContent:'freddyb-organic-20261228-2027-01-04'};
+ assert.equal(handler.parseEvent(tagged).utm_campaign,'freddyb_books_art');
+ assert.equal(handler.parseEvent(tagged).utm_content,tagged.utmContent);
+ assert.equal(handler.parseEvent({...tagged,utmContent:'freddyb-organic-2027-02-01'}).utm_content,'freddyb-organic-2027-02-01');
+ assert.equal(handler.parseEvent({...tagged,utmContent:'private@email.example'}).utm_content,null);
+ assert.equal(handler.parseEvent({...tagged,utmSource:'newsletter'}).utm_content,null);
+ assert.equal(handler.parseEvent({...tagged,utmCampaign:'olive_life'}).utm_content,null);
+});

@@ -12,12 +12,14 @@
   var allowedAttribution = {
     utm_source: ['books','zenecohomes','donaanna','pinosoecolife','facebook','instagram','linkedin','newsletter','google','bing','chatgpt'],
     utm_medium: ['referral','organic','social','email','cpc'],
-    utm_campaign: ['costa_blanca_books','olive_life','book_market_test'],
+    utm_campaign: ['costa_blanca_books','olive_life','book_market_test','freddyb_books_art'],
     utm_content: ['property_detail','region_profile','region_showcase','recipe_article','olive_oil_article']
   };
   function query(name) {
     try {
-      var value = new URLSearchParams(location.search).get(name);
+      var params = new URLSearchParams(location.search);
+      var value = params.get(name);
+      if (name === 'utm_content' && params.get('utm_campaign') === 'freddyb_books_art' && params.get('utm_source') === 'facebook' && params.get('utm_medium') === 'organic' && /^freddyb-organic-(?:20261228-)?\d{4}-\d{2}-\d{2}$/.test(value || '')) return value;
       return (allowedAttribution[name] || []).indexOf(value) >= 0 ? value : null;
     } catch (_) { return null; }
   }
