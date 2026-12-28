@@ -4,9 +4,70 @@
   const grid = section.querySelector(".fb-social-grid");
   const status = section.querySelector(".fb-social-status");
   const lang = document.documentElement.lang || "no";
-  const labels = lang.startsWith("no") || lang.startsWith("nb") || lang.startsWith("nn")
-    ? { empty:"Nye innlegg vises her etter publisering. Følg meg på Facebook eller Instagram i mellomtiden.", error:"Innleggene kan ikke hentes akkurat nå. Se kanalene direkte.", book:"Bok", art:"Kunst", openBook:"Utforsk boken", openArt:"Se kunstverket", facebook:"Se Facebook-innlegget", instagram:"Se Instagram-profilen" }
-    : { empty:"New posts appear here after publication. Follow me on Facebook or Instagram in the meantime.", error:"Posts are temporarily unavailable. View the social channels directly.", book:"Book", art:"Art", openBook:"Explore the book", openArt:"View artwork", facebook:"View Facebook post", instagram:"View Instagram profile" };
+  const translations = {
+  "no": {
+    "empty": "Nye innlegg vises her etter publisering. Følg meg på Facebook eller Instagram i mellomtiden.",
+    "error": "Innleggene kan ikke hentes akkurat nå. Se kanalene direkte.",
+    "book": "Bok",
+    "art": "Kunst",
+    "openBook": "Utforsk boken",
+    "openArt": "Se kunstverket",
+    "facebook": "Se Facebook-innlegget",
+    "instagram": "Se Instagram-profilen"
+  },
+  "en": {
+    "empty": "New posts appear here after publication. Follow me on Facebook or Instagram in the meantime.",
+    "error": "Posts are temporarily unavailable. View the social channels directly.",
+    "book": "Book",
+    "art": "Art",
+    "openBook": "Explore the book",
+    "openArt": "View artwork",
+    "facebook": "View Facebook post",
+    "instagram": "View Instagram profile"
+  },
+  "fr": {
+    "empty": "Les nouvelles publications apparaîtront ici. En attendant, suivez-moi sur Facebook ou Instagram.",
+    "error": "Les publications sont momentanément indisponibles. Consultez les réseaux directement.",
+    "book": "Livre",
+    "art": "Art",
+    "openBook": "Découvrir le livre",
+    "openArt": "Voir l’œuvre",
+    "facebook": "Voir la publication Facebook",
+    "instagram": "Voir le profil Instagram"
+  },
+  "es": {
+    "empty": "Las nuevas publicaciones aparecerán aquí. Mientras tanto, sígueme en Facebook o Instagram.",
+    "error": "Las publicaciones no están disponibles en este momento. Consulta las redes directamente.",
+    "book": "Libro",
+    "art": "Arte",
+    "openBook": "Descubre el libro",
+    "openArt": "Ver la obra",
+    "facebook": "Ver publicación en Facebook",
+    "instagram": "Ver perfil de Instagram"
+  },
+  "de": {
+    "empty": "Neue Beiträge erscheinen hier nach der Veröffentlichung. Folge mir in der Zwischenzeit auf Facebook oder Instagram.",
+    "error": "Beiträge sind vorübergehend nicht verfügbar. Besuche die Kanäle direkt.",
+    "book": "Buch",
+    "art": "Kunst",
+    "openBook": "Buch entdecken",
+    "openArt": "Kunstwerk ansehen",
+    "facebook": "Facebook-Beitrag ansehen",
+    "instagram": "Instagram-Profil ansehen"
+  },
+  "ru": {
+    "empty": "Новые публикации появятся здесь после выхода. Пока подписывайтесь на меня в Facebook или Instagram.",
+    "error": "Публикации временно недоступны. Откройте соцсети напрямую.",
+    "book": "Книга",
+    "art": "Искусство",
+    "openBook": "О книге",
+    "openArt": "Смотреть работу",
+    "facebook": "Смотреть публикацию в Facebook",
+    "instagram": "Профиль Instagram"
+  }
+};
+  const locale = lang.toLowerCase().split('-')[0];
+  const labels = translations[locale === 'nb' || locale === 'nn' ? 'no' : locale] || translations.en;
   const make = (tag, cls, value) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
